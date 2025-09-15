@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Life Manager</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #c1c9f0 0%, #b7b2bc 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: rgba(62, 34, 186,  0.5);
+            border-radius: 15px;
+            padding: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            font-size: 16px;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-tab.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .content-panel {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .expense-item, .goal-item, .task-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .expense-item:hover, .goal-item:hover, .task-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-bar {
+            background: linear-gradient(to top, #667eea, #764ba2);
+            width: 40px;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .chart-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666;
+        }
+
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 16px;
+            display: none;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(72, 187, 120, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+            animation: slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2.5em;
+            }
+            
+            .header {
+                padding: 20px 0;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px;
+            }
+            
+            .nav-tab {
+                flex: 1;
+                min-width: 100px;
+                text-align: center;
+                padding: 14px 16px;
+                font-size: 14px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+            
+            .card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+            
+            .btn {
+                padding: 14px 24px;
+                font-size: 15px;
+            }
+            
+            .notification {
+                top: 16px;
+                right: 16px;
+                left: 16px;
+                right: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .nav-tab {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-star"></i> Personal Life Manager</h1>
+            <p>จัดการชีวิต การเงิน และเป้าหมายของคุณในที่เดียว</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPanel('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+            <button class="nav-tab" onclick="showPanel('finance')"><i class="fas fa-wallet"></i> การเงิน</button>
+            <button class="nav-tab" onclick="showPanel('goals')"><i class="fas fa-target"></i> เป้าหมาย</button>
+            <button class="nav-tab" onclick="showPanel('tasks')"><i class="fas fa-tasks"></i> งาน</button>
+            <button class="nav-tab" onclick="showPanel('health')"><i class="fas fa-heartbeat"></i> สุขภาพ</button>
+            <button class="nav-tab" onclick="showPanel('learning')"><i class="fas fa-graduation-cap"></i> การเรียน</button>
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div id="dashboard" class="content-panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalBalance">0</div>
+                    <div>ยอดคงเหลือ (บาท)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="monthlyExpense">0</div>
+                    <div>ค่าใช้จ่ายเดือนนี้</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedGoals">0</div>
+                    <div>เป้าหมายที่สำเร็จ</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <div>งานที่เสร็จแล้ว</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> ภาพรวมรายจ่าย 7 วันที่ผ่านมา</h3>
+                <div class="chart-container" id="expenseChart"></div>
+            </div>
+        </div>
+
+        <!-- Finance Panel -->
+        <div id="finance" class="content-panel">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-plus-circle"></i> เพิ่มรายรับ/รายจ่าย</h3>
+                    <div class="form-group">
+                        <label>ประเภท:</label>
+                        <select id="transactionType">
+                            <option value="income">รายรับ</option>
+                            <option value="expense">รายจ่าย</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>หมวดหมู่:</label>
+                        <select id="transactionCategory">
+                            <option value="food">อาหาร</option>
+                            <option value="transport">ค่าเดินทาง</option>
+                            <option value="shopping">ช้อปปิ้ง</option>
+                            <option value="bills">ค่าใช้จ่ายประจำ</option>
+                            <option value="entertainment">ความบันเทิง</option>
+                            <option value="health">สุขภาพ</option>
+                            <option value="education">การศึกษา</option>
+                            <option value="salary">เงินเดือน</option>
+                            <option value="bonus">โบนัส</option>
+                            <option value="investment">การลงทุน</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>จำนวนเงิน:</label>
+                        <input type="number" id="transactionAmount" placeholder="กรอกจำนวนเงิน">
+                    </div>
+                    <div class="form-group">
+                        <label>หมายเหตุ:</label>
+                        <input type="text" id="transactionNote" placeholder="หมายเหตุ (ไม่บังคับ)">
+                    </div>
+                    <button class="btn" onclick="addTransaction()">เพิ่มรายการ</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-history"></i> รายการล่าสุด</h3>
+                    <div id="transactionList"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-calculator"></i> วางแผนงบประมาณ</h3>
+                <div class="form-group">
+                    <label>รายได้ต่อเดือน:</label>
+                    <input type="number" id="monthlyIncome" placeholder="กรอกรายได้ต่อเดือน">
+                </div>
+                <div class="form-group">
+                    <label>เป้าหมายการออม (%):</label>
+                    <input type="number" id="savingGoalPercent" placeholder="เช่น 20" max="100">
+                </div>
+                <button class="btn" onclick="calculateBudget()">คำนวณงบประมาณ</button>
+                <div id="budgetResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- Goals Panel -->
+        <div id="goals" class="content-panel">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-bullseye"></i> สร้างเป้าหมายใหม่</h3>
+                    <div class="form-group">
+                        <label>ชื่อเป้าหมาย:</label>
+                        <input type="text" id="goalTitle" placeholder="เช่น ซื้อรถ, เรียนภาษาอังกฤษ">
+                    </div>
+                    <div class="form-group">
+                        <label>ประเภท:</label>
+                        <select id="goalType">
+                            <option value="financial">การเงิน</option>
+                            <option value="health">สุขภาพ</option>
+                            <option value="education">การศึกษา</option>
+                            <option value="career">อาชีพ</option>
+                            <option value="personal">ส่วนตัว</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>เป้าหมายจำนวน (ถ้ามี):</label>
+                        <input type="number" id="goalTarget" placeholder="เช่น 100000 บาท, 10 กิโลกรัม">
+                    </div>
+                    <div class="form-group">
+                        <label>กำหนดเสร็จ:</label>
+                        <input type="date" id="goalDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label>รายละเอียด:</label>
+                        <textarea id="goalDescription" placeholder="อธิบายเป้าหมายของคุณ"></textarea>
+                    </div>
+                    <button class="btn" onclick="addGoal()">สร้างเป้าหมาย</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-list-check"></i> เป้าหมายของคุณ</h3>
+                    <div id="goalsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Panel -->
+        <div id="tasks" class="content-panel">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-plus"></i> เพิ่มงานใหม่</h3>
+                    <div class="form-group">
+                        <label>ชื่องาน:</label>
+                        <input type="text" id="taskTitle" placeholder="งานที่ต้องทำ">
+                    </div>
+                    <div class="form-group">
+                        <label>ระดับความสำคัญ:</label>
+                        <select id="taskPriority">
+                            <option value="high">สูง</option>
+                            <option value="medium">ปานกลาง</option>
+                            <option value="low">ต่ำ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>กำหนดเสร็จ:</label>
+                        <input type="datetime-local" id="taskDue">
+                    </div>
+                    <button class="btn" onclick="addTask()">เพิ่มงาน</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-clipboard-list"></i> รายการงาน</h3>
+                    <div id="tasksList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Panel -->
+        <div id="health" class="content-panel">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-weight-scale"></i> บันทึกน้ำหนัก</h3>
+                    <div class="form-group">
+                        <label>น้ำหนัก (กิโลกรัม):</label>
+                        <input type="number" step="0.1" id="weightInput" placeholder="กรอกน้ำหนัก">
+                    </div>
+                    <button class="btn" onclick="addWeight()">บันทึก</button>
+                    <div id="weightHistory" style="margin-top: 20px;"></div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-dumbbell"></i> บันทึกการออกกำลังกาย</h3>
+                    <div class="form-group">
+                        <label>ประเภทการออกกำลังกาย:</label>
+                        <select id="exerciseType">
+                            <option value="running">วิ่ง</option>
+                            <option value="walking">เดิน</option>
+                            <option value="cycling">ปั่นจักรยาน</option>
+                            <option value="swimming">ว่ายน้ำ</option>
+                            <option value="gym">ฟิตเนส</option>
+                            <option value="yoga">โยคะ</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ระยะเวลา (นาที):</label>
+                        <input type="number" id="exerciseDuration" placeholder="กรอกระยะเวลา">
+                    </div>
+                    <button class="btn" onclick="addExercise()">บันทึก</button>
+                    <div id="exerciseHistory" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Panel -->
+        <div id="learning" class="content-panel">
+            <div class="grid">
+                <div class="card">
+                    <h3><i class="fas fa-book"></i> บันทึกการเรียนรู้</h3>
+                    <div class="form-group">
+                        <label>หัวข้อที่เรียน:</label>
+                        <input type="text" id="learningTopic" placeholder="เช่น ภาษาอังกฤษ, การโปรแกรม">
+                    </div>
+                    <div class="form-group">
+                        <label>ระยะเวลา (ชั่วโมง):</label>
+                        <input type="number" step="0.5" id="learningHours" placeholder="กรอกจำนวนชั่วโมง">
+                    </div>
+                    <div class="form-group">
+                        <label>หมายเหตุ:</label>
+                        <textarea id="learningNotes" placeholder="สิ่งที่ได้เรียนรู้วันนี้"></textarea>
+                    </div>
+                    <button class="btn" onclick="addLearning()">บันทึก</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-chart-bar"></i> สถิติการเรียนรู้</h3>
+                    <div id="learningStats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <script>
+        // Data storage
+        let data = {
+            transactions: [],
+            goals: [],
+            tasks: [],
+            weights: [],
+            exercises: [],
+            learningRecords: []
+        };
+
+        // Load data from localStorage if available
+        function loadData() {
+            const savedData = localStorage.getItem('personalLifeManagerData');
+            if (savedData) {
+                data = JSON.parse(savedData);
+            }
+            updateDashboard();
+            updateAllLists();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('personalLifeManagerData', JSON.stringify(data));
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+            text.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Panel navigation
+        function showPanel(panelId) {
+            document.querySelectorAll('.content-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(panelId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Financial functions
+        function addTransaction() {
+            const type = document.getElementById('transactionType').value;
+            const category = document.getElementById('transactionCategory').value;
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+            const note = document.getElementById('transactionNote').value;
+
+            if (!amount || amount <= 0) {
+                alert('กรุณากรอกจำนวนเงินที่ถูกต้อง');
+                return;
+            }
+
+            const transaction = {
+                id: Date.now(),
+                type: type,
+                category: category,
+                amount: amount,
+                note: note,
+                date: new Date().toISOString()
+            };
+
+            data.transactions.push(transaction);
+            saveData();
+            updateTransactionList();
+            updateDashboard();
+            
+            // Clear form
+            document.getElementById('transactionAmount').value = '';
+            document.getElementById('transactionNote').value = '';
+            
+            showNotification('บันทึกรายการเรียบร้อย!');
+        }
+
+        function updateTransactionList() {
+            const list = document.getElementById('transactionList');
+            const recent = data.transactions.slice(-10).reverse();
+            
+            list.innerHTML = recent.map(t => `
+                <div class="expense-item">
+                    <div>
+                        <strong>${t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString()} บาท</strong><br>
+                        <small>${t.category} • ${new Date(t.date).toLocaleDateString('th-TH')}</small>
+                        ${t.note ? `<br><small>${t.note}</small>` : ''}
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteTransaction(${t.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteTransaction(id) {
+            window.data.transactions = window.data.transactions.filter(t => t.id !== id);
+            saveData();
+            updateTransactionList();
+            updateDashboard();
+            showNotification('ลบรายการเรียบร้อย');
+        }
+
+        function calculateBudget() {
+            const income = parseFloat(document.getElementById('monthlyIncome').value);
+            const savingPercent = parseFloat(document.getElementById('savingGoalPercent').value) || 20;
+            
+            if (!income || income <= 0) {
+                alert('กรุณากรอกรายได้ที่ถูกต้อง');
+                return;
+            }
+
+            const savingAmount = income * (savingPercent / 100);
+            const spendingBudget = income - savingAmount;
+            
+            const result = document.getElementById('budgetResult');
+            result.innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                    <h4>แผนงบประมาณของคุณ</h4>
+                    <p><strong>รายได้:</strong> ${income.toLocaleString()} บาท</p>
+                    <p><strong>เป้าหมายออม (${savingPercent}%):</strong> ${savingAmount.toLocaleString()} บาท</p>
+                    <p><strong>งบใช้จ่าย:</strong> ${spendingBudget.toLocaleString()} บาท</p>
+                    <div style="margin-top: 15px;">
+                        <strong>แนะนำการจัดสรร:</strong><br>
+                        • ค่าใช้จ่ายจำเป็น (50%): ${(income * 0.5).toLocaleString()} บาท<br>
+                        • ความบันเทิง (30%): ${(income * 0.3).toLocaleString()} บาท<br>
+                        • เงินออม/ลงทุน (${savingPercent}%): ${savingAmount.toLocaleString()} บาท
+                    </div>
+                </div>
+            `;
+        }
+
+        // Goals functions
+        function addGoal() {
+            const title = document.getElementById('goalTitle').value;
+            const type = document.getElementById('goalType').value;
+            const target = parseFloat(document.getElementById('goalTarget').value) || 0;
+            const deadline = document.getElementById('goalDeadline').value;
+            const description = document.getElementById('goalDescription').value;
+
+            if (!title.trim()) {
+                alert('กรุณากรอกชื่อเป้าหมาย');
+                return;
+            }
+
+            const goal = {
+                id: Date.now(),
+                title: title,
+                type: type,
+                target: target,
+                current: 0,
+                deadline: deadline,
+                description: description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            data.goals.push(goal);
+            saveData();
+            updateGoalsList();
+            updateDashboard();
+            
+            // Clear form
+            document.getElementById('goalTitle').value = '';
+            document.getElementById('goalTarget').value = '';
+            document.getElementById('goalDeadline').value = '';
+            document.getElementById('goalDescription').value = '';
+            
+            showNotification('สร้างเป้าหมายเรียบร้อย!');
+        }
+
+        function updateGoalsList() {
+            const list = document.getElementById('goalsList');
+            list.innerHTML = data.goals.map(g => {
+                const progress = g.target > 0 ? (g.current / g.target) * 100 : 0;
+                const daysLeft = g.deadline ? Math.ceil((new Date(g.deadline) - new Date()) / (1000 * 60 * 60 * 24)) : null;
+                
+                return `
+                    <div class="goal-item ${g.completed ? 'completed' : ''}">
+                        <div style="flex-grow: 1;">
+                            <strong>${g.title}</strong>
+                            <div style="font-size: 0.9em; color: #666; margin: 5px 0;">
+                                ${g.type} ${daysLeft !== null ? `• เหลือ ${daysLeft} วัน` : ''}
+                            </div>
+                            ${g.target > 0 ? `
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${Math.min(progress, 100)}%"></div>
+                                </div>
+                                <div style="font-size: 0.8em;">${g.current.toLocaleString()} / ${g.target.toLocaleString()}</div>
+                            ` : ''}
+                            ${g.description ? `<div style="font-size: 0.8em; margin-top: 5px;">${g.description}</div>` : ''}
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            ${g.target > 0 && !g.completed ? `<button class="btn" onclick="updateGoalProgress(${g.id})">อัพเดท</button>` : ''}
+                            <button class="btn ${g.completed ? '' : 'btn-success'}" onclick="toggleGoalComplete(${g.id})">
+                                ${g.completed ? 'ยกเลิก' : 'เสร็จ'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteGoal(${g.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateGoalProgress(id) {
+            const goal = data.goals.find(g => g.id === id);
+            if (!goal) return;
+            
+            const newProgress = prompt(`อัพเดทความคืบหน้า: ${goal.title}\nปัจจุบัน: ${goal.current} / ${goal.target}\nกรอกค่าใหม่:`);
+            if (newProgress !== null && !isNaN(newProgress)) {
+                goal.current = parseFloat(newProgress);
+                if (goal.current >= goal.target) {
+                    goal.completed = true;
+                    showNotification('🎉 ยินดีด้วย! คุณบรรลุเป้าหมายแล้ว!');
+                }
+                saveData();
+                updateGoalsList();
+                updateDashboard();
+            }
+        }
+
+        function toggleGoalComplete(id) {
+            const goal = data.goals.find(g => g.id === id);
+            if (goal) {
+                goal.completed = !goal.completed;
+                if (goal.completed) {
+                    goal.current = goal.target;
+                }
+                saveData();
+                updateGoalsList();
+                updateDashboard();
+                showNotification(goal.completed ? 'ยินดีด้วย! เป้าหมายสำเร็จ!' : 'เป้าหมายถูกยกเลิก');
+            }
+        }
+
+        function deleteGoal(id) {
+            if (confirm('คุณแน่ใจหรือไม่ที่จะลบเป้าหมายนี้?')) {
+                data.goals = data.goals.filter(g => g.id !== id);
+                saveData();
+                updateGoalsList();
+                updateDashboard();
+                showNotification('ลบเป้าหมายเรียบร้อย');
+            }
+        }
+
+        // Tasks functions
+        function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const priority = document.getElementById('taskPriority').value;
+            const due = document.getElementById('taskDue').value;
+
+            if (!title.trim()) {
+                alert('กรุณากรอกชื่องาน');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                title: title,
+                priority: priority,
+                due: due,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            data.tasks.push(task);
+            saveData();
+            updateTasksList();
+            updateDashboard();
+            
+            // Clear form
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDue').value = '';
+            
+            showNotification('เพิ่มงานเรียบร้อย!');
+        }
+
+        function updateTasksList() {
+            const list = document.getElementById('tasksList');
+            const sortedTasks = data.tasks.sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed - b.completed;
+                const priorityOrder = { high: 0, medium: 1, low: 2 };
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+            });
+
+            list.innerHTML = sortedTasks.map(t => {
+                const isOverdue = t.due && new Date(t.due) < new Date() && !t.completed;
+                const priorityColor = {
+                    high: '#ff6b6b',
+                    medium: '#ffd93d',
+                    low: '#6bcf7f'
+                };
+
+                return `
+                    <div class="task-item ${t.completed ? 'completed' : ''}" style="${isOverdue ? 'border-left: 4px solid #ff6b6b;' : ''}">
+                        <div style="flex-grow: 1;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" ${t.completed ? 'checked' : ''} 
+                                       onchange="toggleTaskComplete(${t.id})" style="transform: scale(1.2);">
+                                <strong style="${t.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${t.title}</strong>
+                                <span style="background: ${priorityColor[t.priority]}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8em;">
+                                    ${t.priority === 'high' ? 'สูง' : t.priority === 'medium' ? 'ปานกลาง' : 'ต่ำ'}
+                                </span>
+                            </div>
+                            ${t.due ? `
+                                <div style="font-size: 0.9em; color: ${isOverdue ? '#ff6b6b' : '#666'}; margin-top: 5px;">
+                                    ${isOverdue ? '⚠️ เกินกำหนด: ' : '📅 '} ${new Date(t.due).toLocaleString('th-TH')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button class="btn btn-danger" onclick="deleteTask(${t.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTaskComplete(id) {
+            const task = data.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                updateTasksList();
+                updateDashboard();
+                if (task.completed) {
+                    showNotification('งานเสร็จเรียบร้อย! 🎉');
+                }
+            }
+        }
+
+        function deleteTask(id) {
+            data.tasks = data.tasks.filter(t => t.id !== id);
+            saveData();
+            updateTasksList();
+            updateDashboard();
+            showNotification('ลบงานเรียบร้อย');
+        }
+
+        // Health functions
+        function addWeight() {
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            
+            if (!weight || weight <= 0) {
+                alert('กรุณากรอกน้ำหนักที่ถูกต้อง');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                weight: weight,
+                date: new Date().toISOString()
+            };
+
+            data.weights.push(record);
+            saveData();
+            updateWeightHistory();
+            
+            document.getElementById('weightInput').value = '';
+            showNotification('บันทึกน้ำหนักเรียบร้อย!');
+        }
+
+        function updateWeightHistory() {
+            const history = document.getElementById('weightHistory');
+            const recent = data.weights.slice(-5).reverse();
+            
+            if (recent.length === 0) {
+                history.innerHTML = '<p>ยังไม่มีข้อมูลน้ำหนัก</p>';
+                return;
+            }
+
+            history.innerHTML = `
+                <h4>ประวัติน้ำหนัก</h4>
+                ${recent.map((r, index) => {
+                    const prev = recent[index + 1];
+                    const change = prev ? (r.weight - prev.weight).toFixed(1) : 0;
+                    const changeIcon = change > 0 ? '📈' : change < 0 ? '📉' : '➡️';
+                    
+                    return `
+                        <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 8px;">
+                            ${r.weight} กก. ${changeIcon} ${change != 0 ? (change > 0 ? '+' : '') + change + ' กก.' : ''}
+                            <small style="float: right;">${new Date(r.date).toLocaleDateString('th-TH')}</small>
+                        </div>
+                    `;
+                }).join('')}
+            `;
+        }
+
+        function addExercise() {
+            const type = document.getElementById('exerciseType').value;
+            const duration = parseInt(document.getElementById('exerciseDuration').value);
+            
+            if (!duration || duration <= 0) {
+                alert('กรุณากรอกระยะเวลาที่ถูกต้อง');
+                return;
+            }
+
+            const exercise = {
+                id: Date.now(),
+                type: type,
+                duration: duration,
+                date: new Date().toISOString()
+            };
+
+            data.exercises.push(exercise);
+            saveData();
+            updateExerciseHistory();
+            
+            document.getElementById('exerciseDuration').value = '';
+            showNotification('บันทึกการออกกำลังกายเรียบร้อย!');
+        }
+
+        function updateExerciseHistory() {
+            const history = document.getElementById('exerciseHistory');
+            const recent = data.exercises.slice(-5).reverse();
+            
+            const typeNames = {
+                running: 'วิ่ง',
+                walking: 'เดิน',
+                cycling: 'ปั่นจักรยาน',
+                swimming: 'ว่ายน้ำ',
+                gym: 'ฟิตเนส',
+                yoga: 'โยคะ',
+                other: 'อื่นๆ'
+            };
+
+            if (recent.length === 0) {
+                history.innerHTML = '<p>ยังไม่มีข้อมูลการออกกำลังกาย</p>';
+                return;
+            }
+
+            const totalWeek = data.exercises
+                .filter(e => new Date(e.date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))
+                .reduce((sum, e) => sum + e.duration, 0);
+
+            history.innerHTML = `
+                <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4>สัปดาห์นี้: ${totalWeek} นาที</h4>
+                    <div style="width: 100%; background: #ddd; border-radius: 5px; overflow: hidden;">
+                        <div style="width: ${Math.min((totalWeek/150)*100, 100)}%; background: #4CAF50; height: 10px;"></div>
+                    </div>
+                    <small>เป้าหมาย: 150 นาที/สัปดาห์</small>
+                </div>
+                <h4>ประวัติล่าสุด</h4>
+                ${recent.map(e => `
+                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 8px;">
+                        ${typeNames[e.type]} - ${e.duration} นาที
+                        <small style="float: right;">${new Date(e.date).toLocaleDateString('th-TH')}</small>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Learning functions
+        function addLearning() {
+            const topic = document.getElementById('learningTopic').value;
+            const hours = parseFloat(document.getElementById('learningHours').value);
+            const notes = document.getElementById('learningNotes').value;
+            
+            if (!topic.trim() || !hours || hours <= 0) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            const learning = {
+                id: Date.now(),
+                topic: topic,
+                hours: hours,
+                notes: notes,
+                date: new Date().toISOString()
+            };
+
+            data.learningRecords.push(learning);
+            saveData();
+            updateLearningStats();
+            
+            // Clear form
+            document.getElementById('learningTopic').value = '';
+            document.getElementById('learningHours').value = '';
+            document.getElementById('learningNotes').value = '';
+            
+            showNotification('บันทึกการเรียนรู้เรียบร้อย!');
+        }
+
+        function updateLearningStats() {
+            const stats = document.getElementById('learningStats');
+            
+            if (data.learningRecords.length === 0) {
+                stats.innerHTML = '<p>ยังไม่มีข้อมูลการเรียนรู้</p>';
+                return;
+            }
+
+            // Calculate stats
+            const thisWeek = data.learningRecords.filter(l => 
+                new Date(l.date) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+            );
+            const weeklyHours = thisWeek.reduce((sum, l) => sum + l.hours, 0);
+            
+            // Group by topic
+            const topicStats = {};
+            data.learningRecords.forEach(l => {
+                if (!topicStats[l.topic]) {
+                    topicStats[l.topic] = { hours: 0, sessions: 0 };
+                }
+                topicStats[l.topic].hours += l.hours;
+                topicStats[l.topic].sessions++;
+            });
+
+            const recent = data.learningRecords.slice(-5).reverse();
+
+            stats.innerHTML = `
+                <div style="background: #e8f0ff; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <h4>สัปดาห์นี้: ${weeklyHours.toFixed(1)} ชั่วโมง</h4>
+                </div>
+
+                <h4>สถิติตามหัวข้อ</h4>
+                ${Object.entries(topicStats).map(([topic, stat]) => `
+                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 8px;">
+                        <strong>${topic}</strong><br>
+                        ${stat.hours.toFixed(1)} ชั่วโมง • ${stat.sessions} ครั้ง
+                    </div>
+                `).join('')}
+
+                <h4 style="margin-top: 20px;">บันทึกล่าสุด</h4>
+                ${recent.map(l => `
+                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 8px;">
+                        <strong>${l.topic}</strong> - ${l.hours} ชม.
+                        <small style="float: right;">${new Date(l.date).toLocaleDateString('th-TH')}</small>
+                        ${l.notes ? `<div style="font-size: 0.9em; margin-top: 5px; color: #666;">${l.notes}</div>` : ''}
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            // Update balance
+            const totalIncome = data.transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const totalExpense = data.transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            document.getElementById('totalBalance').textContent = (totalIncome - totalExpense).toLocaleString();
+
+            // Update monthly expense
+            const thisMonth = new Date();
+            const monthlyExpense = data.transactions
+                .filter(t => t.type === 'expense' && 
+                    new Date(t.date).getMonth() === thisMonth.getMonth() &&
+                    new Date(t.date).getFullYear() === thisMonth.getFullYear())
+                .reduce((sum, t) => sum + t.amount, 0);
+            document.getElementById('monthlyExpense').textContent = monthlyExpense.toLocaleString();
+
+            // Update completed goals
+            const completedGoals = data.goals.filter(g => g.completed).length;
+            document.getElementById('completedGoals').textContent = completedGoals;
+
+            // Update completed tasks
+            const completedTasks = data.tasks.filter(t => t.completed).length;
+            document.getElementById('completedTasks').textContent = completedTasks;
+
+            // Update expense chart
+            updateExpenseChart();
+        }
+
+        function updateExpenseChart() {
+            const chart = document.getElementById('expenseChart');
+            const last7Days = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dayExpenses = data.transactions
+                    .filter(t => t.type === 'expense' && 
+                        new Date(t.date).toDateString() === date.toDateString())
+                    .reduce((sum, t) => sum + t.amount, 0);
+                
+                last7Days.push({
+                    date: date,
+                    amount: dayExpenses,
+                    label: date.toLocaleDateString('th-TH', { weekday: 'short' })
+                });
+            }
+
+            const maxAmount = Math.max(...last7Days.map(d => d.amount), 1000);
+
+            chart.innerHTML = last7Days.map(day => `
+                <div class="chart-bar" style="height: ${(day.amount / maxAmount) * 250}px;" title="${day.amount.toLocaleString()} บาท">
+                    <div class="chart-label">${day.label}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateAllLists() {
+            updateTransactionList();
+            updateGoalsList();
+            updateTasksList();
+            updateWeightHistory();
+            updateExerciseHistory();
+            updateLearningStats();
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            
+            // Set default dates
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('taskDue').value = tomorrow.toISOString().slice(0, 16);
+            
+            const nextMonth = new Date();
+            nextMonth.setMonth(nextMonth.getMonth() + 1);
+            document.getElementById('goalDeadline').value = nextMonth.toISOString().slice(0, 10);
+        });
+
+        // Auto-save every 30 seconds
+        setInterval(saveData, 30000);
+    </script>
+</body>
+</html>
